@@ -27,6 +27,14 @@ The aim is a consultant you can return to: one that compares explanations, propo
 
 ## Start with one real question
 
+Give your agent a decision you need to make and the material you already have. For example:
+
+> Where do our invoices get stuck, and what should we try first? Use our approval policy and the last three months of invoice records. Draw on a framework from my library if it fits. Show me the evidence for each explanation and suggest one check before we change the process.
+
+Ask the agent to show you its approach before it starts. If it assumes that all invoices follow the same approval path, ask it to check whether urgent invoices follow a different one. When you have a result, decide together what to try and how you’ll tell whether it helped. The workspace keeps the approach, cited evidence, and check results for your next conversation.
+
+## Set up the workspace
+
 Use Node.js 26 and a C/C++ build toolchain on macOS or Linux. From the repository root:
 
 ```sh
