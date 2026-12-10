@@ -27,29 +27,12 @@ The aim is a consultant you can return to: one that compares explanations, propo
 
 ## Start with one real question
 
-Give your agent a decision you need to make and the material you already have. For example:
+Ask your agent to set up or reopen the workspace and tell you where to put your case files and reference material. Then give it a decision you need to make. For example:
 
 > Where do our invoices get stuck, and what should we try first? Use our approval policy and the last three months of invoice records. Draw on a framework from my library if it fits. Show me the evidence for each explanation and suggest one check before we change the process.
 
 Ask the agent to show you its approach before it starts. If it assumes that all invoices follow the same approval path, ask it to check whether urgent invoices follow a different one. When you have a result, decide together what to try and how you’ll tell whether it helped. The workspace keeps the approach, cited evidence, and check results for your next conversation.
 
-## Set up the workspace
-
-Use Node.js 26 and a C/C++ build toolchain on macOS or Linux. From the repository root:
-
-```sh
-cd native
-npm ci
-node workspace-cli.ts create 'Invoice operations' --purpose 'Find where approvals stall'
-node workspace-cli.ts show PROJECT
-```
-
-Replace `PROJECT` with the ID returned by `create`. Put your engagement files directly in the reported `document_folder` and your reference books in `foundational_folder`. Set `KNOWLEDGE_ENGINE_HOME` if you want to choose where the engine stores local data.
-
-```sh
-node workspace-cli.ts documents PROJECT sync
-node workspace-cli.ts run PROJECT data search approvals
-```
 
 
 ## Licence and verification

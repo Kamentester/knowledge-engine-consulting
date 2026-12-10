@@ -1,6 +1,6 @@
 # Architecture and agent operating guide
 
-Knowledge Engine separates the host agent’s judgement from the local records that support it. The host agent reads, compares, and explains. The engine ingests documents, resolves references, and records the work. The user owns engagement decisions and decides which working preferences to keep.
+The host agent reads, compares, and explains. The local engine records the work. The user owns engagement decisions and approves lasting preferences.
 
 ## How information moves
 
@@ -17,6 +17,9 @@ User's preferences → private working model ──┘
 | **Engagement workspace** | Client originals in `projects/PROJECT/documents`, plus a SQLite ledger with document versions, searchable passages, and consulting records. | Cite evidence from this workspace. Use the consulting revision to resume work and detect when cited material has changed. |
 | **Private working model** | A separate store under `.user-model` for confirmed working preferences and pending changes. | Use confirmed preferences to adapt the work. Propose changes through the CLI and leave confirmation to the operator. |
 
+## Set up the workspace
+
+With the user’s permission, install dependencies with `npm ci` in `native/` (see [prerequisites](RELEASING.md)). Use `node workspace-cli.ts create NAME --purpose PURPOSE` or `show PROJECT`. Give the user the reported `document_folder` and `foundational_folder`.
 ## Prepare and manage source files
 
 Start with TXT, Markdown, CSV, or TSV. For PDF, EPUB, and Office files, set `KE_PARSER_PYTHON` to the absolute path of a Python interpreter with the [parser packages](requirements-extraction.txt) installed. Office conversion also requires Docling. Flag any PDF the engine reports as needing OCR.
