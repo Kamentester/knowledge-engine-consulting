@@ -43,11 +43,6 @@ node workspace-cli.ts documents PROJECT sync
 node workspace-cli.ts run PROJECT data search approvals
 ```
 
-Start with TXT, Markdown, CSV, or TSV. For PDF, EPUB, and Office files, set `KE_PARSER_PYTHON` to an absolute Python interpreter path with the [parser packages](requirements-extraction.txt) installed. Office conversion also requires Docling. The engine reports PDFs that need OCR.
-
-Search returns excerpts with exact references. Use `data read --file REF.json` with `book`, `version`, and `passage` from a search result to read the passage. Use `data documents list` to find document IDs, `data documents outline BOOK` to browse sections, and `data documents unit BOOK SECTION` to read passages. To see file changes as they arrive, run `node workspace-cli.ts documents PROJECT watch` in a terminal and press Ctrl+C to stop it. After fixing a parser error, use `documents PROJECT sync --retry`.
-
-Keep independent copies of source files you need to retain: workspace disposal removes the workspace’s document folder too.
 
 ## Licence and verification
 

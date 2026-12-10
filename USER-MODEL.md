@@ -20,4 +20,4 @@ The local operator confirms the exact before-and-after change in an interactive 
 
 `consult next` returns current confirmed preferences as attributed context. It does not include pending proposals. Each saved approach names the user model revision in use when the agent proposed it. A preference change does not change the engagement's evidence. Workspace disposal leaves the user model in place.
 
-This design adapts the bounded, separate user memory and inspectable updates of [Hermes Agent](https://hermes-agent.nousresearch.com/docs/user-guide/features/memory). It uses the engine's local storage and explicit review. It does not install Hermes or import its conversation history. See the [consulting quick start](README.md).
+See the [consulting quick start](README.md).

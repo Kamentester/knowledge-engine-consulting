@@ -17,6 +17,14 @@ User's preferences → private working model ──┘
 | **Engagement workspace** | Client originals in `projects/PROJECT/documents`, plus a SQLite ledger with document versions, searchable passages, and consulting records. | Cite evidence from this workspace. Use the consulting revision to resume work and detect when cited material has changed. |
 | **Private working model** | A separate store under `.user-model` for confirmed working preferences and pending changes. | Use confirmed preferences to adapt the work. Propose changes through the CLI and leave confirmation to the operator. |
 
+## Prepare and manage source files
+
+Start with TXT, Markdown, CSV, or TSV. For PDF, EPUB, and Office files, set `KE_PARSER_PYTHON` to the absolute path of a Python interpreter with the [parser packages](requirements-extraction.txt) installed. Office conversion also requires Docling. Flag any PDF the engine reports as needing OCR.
+
+Under `run PROJECT`, use `data read --file REF.json` with the `book`, `version`, and `passage` from a search result. Use `data documents list` to find document IDs, `data documents outline BOOK` to browse sections, and `data documents unit BOOK SECTION` to read passages.
+
+Use `documents PROJECT watch` in a terminal to see file changes. Press Ctrl+C to stop it. After fixing a parser error, use `documents PROJECT sync --retry`. Before disposing of a workspace, confirm that the user has separate copies of any originals they need. Disposal also removes the workspace’s document folder.
+
 ## Apply a supplied framework
 
 1. **Start with the decision.** Read `run PROJECT consult guide` for the interface and `run PROJECT consult next` for the purpose, current revision, confirmed preferences, and next action. Establish what the user needs to decide and what evidence would help.
