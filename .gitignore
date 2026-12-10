@@ -1,0 +1,12 @@
+/native/node_modules/
+/native/build/
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+.DS_Store

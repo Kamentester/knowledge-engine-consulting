@@ -1,0 +1,3 @@
+import {open} from 'node:fs/promises';
+import {parseInputJSON} from './json-input.ts';
+export async function readInputJSON(path:string){const chunks:Buffer[]=[];let n=0;const f=path==='-'?null:await open(path,'r');try{if(f){const st=await f.stat();if(!st.isFile()||st.size>1000000)throw Error('Select a JSON file within 1 MB');}const stream=f?f.createReadStream({autoClose:false}):process.stdin;for await(const c of stream){const b=Buffer.from(c);if((n+=b.length)>1000000)throw Error('Input exceeds 1 MB');chunks.push(b);}return parseInputJSON(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks)));}finally{await f?.close();}}

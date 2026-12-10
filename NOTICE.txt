@@ -1,0 +1,7 @@
+Knowledge Engine for management consulting: source and dependency notices
+
+The numbered-passage grounding method was adapted from Factoid by Endgame Labs, Inc. (MIT), revision 185a7a12e7616a15150f95916f010c291753eb6e. The engine implements its own book hierarchy and storage. Source and licence: https://github.com/Endgame-Labs/factoid/tree/185a7a12e7616a15150f95916f010c291753eb6e
+
+The private user model takes design inspiration from Hermes Agent's memory feature. No Hermes code, runtime, or user data is included. Reference: https://hermes-agent.nousresearch.com/docs/user-guide/features/memory
+
+The npm install uses fs-ext (MIT) and jsonrepair (ISC). It uses TypeScript (Apache-2.0) and Node.js types (MIT) for development. The lockfile records the pinned dependency graph. The Python adapters use lxml (BSD-3-Clause), pypdfium2 (BSD-3-Clause and Apache-2.0), and docling-core (MIT). Docling conversion is optional and installed separately. Package distributions and their dependencies retain their notices, including those for libxml2, libxslt, and PDFium. This source tree does not redistribute dependency packages or parser models.

@@ -1,0 +1,27 @@
+name: Consulting source verification
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  core:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - run: python -m pip install -r requirements-extraction.txt
+      - run: echo "KE_PARSER_PYTHON=$(command -v python)" >> "$GITHUB_ENV"
+      - run: npm ci
+        working-directory: native
+      - run: npm run typecheck
+        working-directory: native
+      - run: npm test
+        working-directory: native

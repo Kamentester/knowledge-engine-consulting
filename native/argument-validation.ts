@@ -1,0 +1,2 @@
+import {canonicalJSON,jsonRevision} from './canonical.ts';
+export type Obj=Record<string,any>;export const wire=(v:unknown)=>canonicalJSON(JSON.stringify(v)),digest=(v:unknown)=>jsonRevision(JSON.stringify(v));export function need(v:unknown,m:string):asserts v{if(!v)throw Error(m);}export const dict=(v:any)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&!JSON.isRawJSON(v);export function text(s:unknown,n:number){need(typeof s==='string'&&s.isWellFormed()&&/[^\p{White_Space}\u001c-\u001f]/u.test(s)&&[...s].length<=n,'Expected bounded nonempty text');}

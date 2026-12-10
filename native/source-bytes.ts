@@ -1,0 +1,3 @@
+import {closeSync,openSync,readSync,fstatSync,constants as C} from 'node:fs';
+import {need} from './argument-validation.ts';
+export function bytes<T>(path:string,max:number,piece:(b:Buffer)=>void,finish:()=>T){const fd=openSync(path,C.O_RDONLY|C.O_NOFOLLOW|C.O_NONBLOCK);try{const st=fstatSync(fd,{bigint:true});need(st.isFile()&&st.nlink===1n&&st.size<=max,'Invalid project file');const buf=Buffer.alloc(Math.min(max+1,1024*1024));let n=0;for(;;){const k=readSync(fd,buf,0,buf.length,null);if(!k)break;need((n+=k)<=max,'File exceeds limit');piece(buf.subarray(0,k));}const end=fstatSync(fd,{bigint:true});need(st.ctimeNs===end.ctimeNs&&st.mtimeNs===end.mtimeNs&&end.size===st.size,'Source changed during capture');return finish();}finally{closeSync(fd);}}

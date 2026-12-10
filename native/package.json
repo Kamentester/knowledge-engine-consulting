@@ -1,0 +1,21 @@
+{
+  "name": "knowledge-engine-consulting",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "dependencies": {
+    "fs-ext": "2.1.1",
+    "jsonrepair": "3.15.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --test-concurrency=1 *.test.mjs",
+    "install": "node-gyp rebuild"
+  }
+}
