@@ -12,7 +12,8 @@ export async function workspaceCLI(argv:string[],env=process.env){
  if(args[0]==='--home'){args.shift();const path=args.shift();need(path,'Supply the local engine home');selected=path;}
  const home=resolve(selected==='~'?homedir():selected.startsWith('~/')?join(homedir(),selected.slice(2)):selected),cmd=args.shift();
  const bound=(id:string)=>need(!env.KNOWLEDGE_PROJECT||env.KNOWLEDGE_PROJECT===id,'Use the host-bound workspace');
- if(cmd==='--help'&&!args.length)return {edition:'management-consulting',commands:['create NAME --purpose PURPOSE','show PROJECT','list','documents PROJECT sync [--retry]','documents PROJECT watch','run PROJECT consult guide|next|plan|record','run PROJECT data status|search|read|documents','foundations folder|sync|outline|tree|prepare|complete|search|get','user-model guide|show|propose|proposals|confirm|discard|history','dispose PROJECT']};
+ if(cmd==='doctor'&&!args.length)return (await import('./readiness.ts')).readiness(env.KE_PARSER_PYTHON);
+ if(cmd==='--help'&&!args.length)return {edition:'management-consulting',commands:['doctor','create NAME --purpose PURPOSE','show PROJECT','list','documents PROJECT sync [--retry]','documents PROJECT watch','run PROJECT consult guide|next|plan|record','run PROJECT data status|search|read|documents','foundations folder|sync|outline|tree|prepare|complete|search|get','user-model guide|show|propose|proposals|confirm|discard|history','dispose PROJECT']};
  if(cmd==='create'){
   const {values:v,positionals:p}=parseArgs({args,allowPositionals:true,options:{purpose:{type:'string'}}});need(v.purpose&&p.length===1,'Supply a workspace name and purpose');
   const foundational_folder=await ensureFoundationalFolder(home);return {...await createProject({home,name:p[0],purpose:v.purpose}),foundational_folder};

@@ -27,6 +27,7 @@ The aim is a consultant you can return to: one that compares explanations, propo
 
 ## Start with one real question
 
+Run the [first engagement walkthrough](GETTING-STARTED.md) with synthetic data before you bring client files.
 Ask your agent to set up or reopen the workspace and tell you where to put your case files and reference material. Then give it a decision you need to make. For example:
 
 > Where do our invoices get stuck, and what should we try first? Use our approval policy and the last three months of invoice records. Draw on a framework from my library if it fits. Show me the evidence for each explanation and suggest one check before we change the process.

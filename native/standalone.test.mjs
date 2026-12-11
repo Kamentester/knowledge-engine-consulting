@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,writeFileSync,rmSync,symlinkSync} from 'node:fs';
+import {mkdtempSync,writeFileSync,rmSync,symlinkSync,readdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -18,6 +18,26 @@ async function setup(t){
  const ws=(...args)=>workspaceCLI(args,env),project=await ws('create','Synthetic engagement','--purpose','Trace process delays');
  return {home,env,ws,project};
 }
+test('doctor checks core search without creating an engine home or requiring Python', async t => {
+ const parent=mkdtempSync(join(tmpdir(),'ke-doctor-')), home=join(parent,'engine');
+ t.after(()=>rmSync(parent,{recursive:true,force:true}));
+ const env={...process.env,KNOWLEDGE_ENGINE_HOME:home,KE_PARSER_PYTHON:''};
+ const output=execFileSync(process.execPath,[cli,'doctor'],{env,encoding:'utf8',timeout:10000});
+ const result=JSON.parse(output);
+ assert.equal(result.core.sqlite_fts,true);
+ assert.equal(result.parsers.status,'not_configured');
+ assert.equal((await workspaceCLI(['doctor'],{...env,KE_PARSER_PYTHON:'python3'})).parsers.status,'absolute_path_required');
+ assert.equal((await workspaceCLI(['doctor'],{...env,KE_PARSER_PYTHON:join(parent,'missing-python')})).parsers.status,'probe_failed');
+ assert.deepEqual(readdirSync(parent),[]);
+});
+
+test('doctor reports PDF and EPUB parser imports for the configured test interpreter',{skip:!python},async()=>{
+ const {parsers}=await workspaceCLI(['doctor'],{KE_PARSER_PYTHON:python});
+ assert.equal(parsers.status,'checked');
+ assert.equal(parsers.epub_imports,true);
+ assert.equal(parsers.pdf_imports,true);
+ assert.equal(typeof parsers.office_dependencies_present,'boolean');
+});
 test('the standalone command surface has no legacy tool or arbitrary import path',async t=>{
  const {home,ws,project}=await setup(t),outside=join(home,'external.txt');writeFileSync(outside,'unrelatedoutside');
  symlinkSync(outside,join(project.document_folder,'outside.txt'));
