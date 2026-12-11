@@ -21,7 +21,8 @@ Run the block from the repository root in a POSIX shell. It creates a fresh temp
 (
 set -eu
 unset KNOWLEDGE_PROJECT KE_PARSER_PYTHON
-DEMO=$(mktemp -d)
+DEMO=$(mktemp -d "${TMPDIR:-/tmp}/ke-demo.XXXXXXXX")
+DEMO=$(cd -P "$DEMO" && pwd -P)
 ke() { node native/workspace-cli.ts --home "$DEMO/engine" "$@"; }
 field() {
   node --input-type=module -e 'import fs from "node:fs"; const [file,...keys]=process.argv.slice(1); console.log(keys.reduce((v,k)=>v[k],JSON.parse(fs.readFileSync(file,"utf8"))))' "$@"

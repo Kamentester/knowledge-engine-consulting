@@ -34,6 +34,7 @@ Ask your agent to set up or reopen the workspace and tell you where to put your 
 
 Ask the agent to show you its approach before it starts. If it assumes that all invoices follow the same approval path, ask it to check whether urgent invoices follow a different one. When you have a result, decide together what to try and how you’ll tell whether it helped. The workspace keeps the approach, cited evidence, and check results for your next conversation.
 
+Before you store client work, rehearse [offline backup and restore](RECOVERY.md) with the synthetic engagement.
 
 
 ## Licence and verification
