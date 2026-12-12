@@ -36,6 +36,13 @@ test('one user library guides different workspaces without becoming their case e
  const id=(await ws('foundations','complete',book,chapter.id,'--file',input)).stored[0];
  assert.equal((await ws('foundations','complete',book,chapter.id,'--file',input)).stored[0],id);
  const fact=await ws('foundations','get',id);assert.equal(fact.unit,section.id);assert.equal(fact.citations[0].quote,selected.text);assert.equal(fact.role,'methodology-reference');
+ const variant={...candidate,statement:'Trace the limiting queue before changing the process!'};
+ write({...response,factoids:[variant]});
+ const pending=await ws('foundations','complete',book,chapter.id,'--file',input);
+ assert.deepEqual(pending.stored,[]);assert.deepEqual(pending.held[0].matches,[id]);
+ assert.equal(pending.held[0].citations[0].quote,selected.text);
+ write({...response,factoids:[variant],review:{token:'changed',reason:'Different scope'}});
+ await assert.rejects(ws('foundations','complete',book,chapter.id,'--file',input),/review/i);
  const concepts=await ws('foundations','tree',book);assert.equal(concepts.concepts.length,1);assert.equal(concepts.concepts[0].unit,section.id);
  assert.equal((await ws('foundations','search','limiting queue')).matches[0].id,id);
  const other=join(root,'other-user');const outsider=(...args)=>workspaceCLI(args,{...env,KNOWLEDGE_ENGINE_HOME:other});
@@ -55,6 +62,10 @@ test('one user library guides different workspaces without becoming their case e
  write({result:'Recorded approval queue counts',check_result:'Compared counts with timestamped logs; one mismatch remains visible',workspace_refs:[evidenceRef]});
  assert.equal((await consult(p.id,'record','--expected','1','--file',input)).action,'review-results');
  writeFileSync(docName,'# Operations\n## Approval times\nA new count finds 13 invoices.\n');assert.equal((await consult(p.id,'next')).action,'revise-approach');assert.equal((await consult(q.id,'next')).action,'carry-out-move');
+ assert.deepEqual(planned.approach.foundations[0].locations,[{passage:selected.passage,locator:selected.locator}]);
+ write({...response,factoids:[variant],review:{token:pending.token,reason:'Reviewed the wording against both cited passages.'}});
+ const reviewed=await ws('foundations','complete',book,chapter.id,'--file',input);
+ assert.deepEqual((await ws('foundations','get',reviewed.stored[0])).identity_review.matches,[id]);
  writeFileSync(bookPath,source.replace('Observe the limiting queue','Check the available capacity'));
  assert.equal((await consult(q.id,'next')).action,'revise-approach');await assert.rejects(ws('foundations','get',id),/stale/);
  write(response);await assert.rejects(ws('foundations','complete',book,chapter.id,'--file',input),/packet changed/);

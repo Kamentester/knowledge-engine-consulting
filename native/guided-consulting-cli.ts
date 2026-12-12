@@ -37,8 +37,8 @@ export async function guidedConsultingCLI(argv:string[],env=process.env){
   const revision=Number(row?.revision??0),previous=row?parseStoredJSON(String(row.record)):null;
   const context={purpose:projectMeta.purpose,user_model,foundational_folder:foundationPath(home),documents_folder:intake.folder,workspace_documents:intake.documents,foundational_books:bookIntake.books.map(({book,name,status})=>({book,name,status}))};
   const liveBook=(id:string)=>currentConcept(foundation,id);
-  const liveCase=s.db.prepare('SELECT version FROM books WHERE id=?');
-  const stale=previous&&(previous.foundations.some((f:Obj)=>!liveBook(f.id))||[...previous.workspace_refs,...previous.records.flatMap((r:Obj)=>r.workspace_refs)].some((r:Obj)=>liveCase.get(r.book)?.version!==r.version));
+  const liveCase=s.db.prepare('SELECT b.version FROM books b JOIN passages p ON p.book=b.id AND p.version=b.version WHERE b.id=? AND p.id=?');
+  const stale=previous&&(previous.foundations.some((f:Obj)=>!liveBook(f.id))||[...previous.workspace_refs,...previous.records.flatMap((r:Obj)=>r.workspace_refs)].some((r:Obj)=>liveCase.get(r.book,r.passage)?.version!==r.version));
   const packet=(state:Obj|null,rev:number,needsRevision:boolean)=>{
    const action=needsRevision?'revise-approach':state?(state.records.length===state.steps.length?'review-results':'carry-out-move'):foundation.db.prepare('SELECT 1 FROM foundational_concepts c JOIN books b ON b.id=c.book AND b.version=c.version LIMIT 1').get()?'choose-approach':'prepare-foundations';
    return {profile:guide.profile,revision:rev,action,...context,...(state?{approach:state,next_move:needsRevision?null:state.steps[state.records.length]??null}:{suggested_foundations:searchConcepts(foundation,projectMeta.purpose)})};
@@ -52,7 +52,9 @@ export async function guidedConsultingCLI(argv:string[],env=process.env){
    const seen=new Set<string>();const references=selected.map((f:Obj)=>{
     fields(f,['id','application']);text(f.application,600);need(!seen.has(f.id),'Duplicate foundational factoid');seen.add(f.id);
     const fact=liveBook(f.id);need(fact,'Select a current factoid from this user’s foundational books');
-    const {id,book,version,unit,kind,statement,scope}=fact;return {id,book,version,unit,kind,statement,scope,application:f.application};
+    const {id,book,version,unit,kind,statement,scope,citations}=fact;
+    const locations=citations.map(({passage,locator}:Obj)=>({passage,locator}));
+    return {id,book,version,unit,kind,statement,scope,locations,application:f.application};
    });
    need(Array.isArray(input!.steps)&&input!.steps.length>=1&&input!.steps.length<=8,'Choose one to eight engagement-specific moves');
    const steps=input!.steps.map((move:Obj)=>{fields(move,['action','output','check']);for(const value of Object.values(move))text(value,700);return move;});
