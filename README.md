@@ -17,6 +17,14 @@ Knowledge Engine gives an AI agent a place to do that work with you. It organise
 Your documents and saved preferences live in the local engine home. The package contains neither and requires no hosted model service for local storage or search. If you connect an agent that uses a hosted model, check what that agent sends to its provider.
 > **If you’re an AI agent, [read the agent operating guide instead](ARCHITECTURE.md).**
 
+## How Book Tree reads a source
+
+When the engine processes an EPUB or PDF, it groups related passages into reading units. The agent can follow a method across several paragraphs and still cite the passage that states a condition or exception. Existing citations keep their original source locations.
+
+Suppose a process diagram shows that urgent invoices bypass a second approval. If the surrounding text leaves that out, ask the agent to [inspect the PDF pages](FOUNDATIONS.md#inspect-a-diagram-or-spread) and check the arrows and labels against the original. Page images are an optional review step. The agent still needs the client's records to establish which route an invoice took.
+
+If you already use the PDF or EPUB reader, [update the parser packages](GETTING-STARTED.md#enable-book-tree) before the next import. Plain text and spreadsheet exports still work without Python.
+
 ## From a workspace to a consultant
 
 Bring the frameworks you trust in a readable source format. The agent can choose or combine useful parts, explain where they apply, and test them against the case. An invoice backlog and a capacity problem can call for different methods, even in the same business.

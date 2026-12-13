@@ -21,4 +21,20 @@ The engine attaches exact passage text and source locators. It places each facto
 
 Replacing or removing a book withdraws its old factoids from selection. The engine asks for a revision of an approach that used them. Workspace disposal leaves the foundational library in place.
 
+New EPUB and PDF packets can include `reading_units` on each passage. These numbers group passages for reading within one edition. Keep using the packet's numbered passages when you submit factoids. Older packets can omit the field.
+
+## Inspect a diagram or spread
+
+Use [the parser environment](GETTING-STARTED.md#enable-book-tree) from the repository root. For example, inspect physical pages 2 and 3 of a PDF with at least three pages. Choose a new output directory in a private location outside the checkout.
+
+```sh
+"$KE_PARSER_PYTHON" -m knowledge_engine.engines visual "$HOME/report.pdf" "$HOME/report-review" --pages 2-3
+```
+
+Count from the first PDF page, including the cover. Select up to 100 pages. The reader pairs even left pages with odd right pages by default. Add `--left odd` if the layout starts on an odd left page.
+
+Open the PNG images alongside `review.json`. Check proposed links between text and figures against captions, arrows, and labels. Inspect `missing_text_pages` for pages that may need OCR. Record the source edition and page when reporting a visual observation.
+
+The bundle starts as `unreviewed`. It stays separate from the concept tree and workspace ledger. Keep the whole directory private: `tree.json` includes the full source tree even when you select only two pages.
+
 The numbered-passage method is adapted from [Factoid](https://github.com/Endgame-Labs/factoid/tree/185a7a12e7616a15150f95916f010c291753eb6e), MIT, Endgame Labs, Inc. The native engine implements its own book hierarchy, storage, and consulting interface. See the [consulting quick start](README.md) for engagement work.

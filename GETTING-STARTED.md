@@ -11,7 +11,20 @@ From the repository root, use Node.js 26 and a C/C++ toolchain:
 node native/workspace-cli.ts doctor
 ```
 
-Look for `core.sqlite_fts: true`. Optional parser status is separate. If the CLI fails to start, check the Node version and the dependency build in [Release checks](RELEASING.md). For PDF, EPUB, or Office intake, see the [parser setup](ARCHITECTURE.md#prepare-and-manage-source-files). An import check is not a document conversion test.
+Look for `core.sqlite_fts: true`. If the CLI fails to start, check the Node version and dependency build in [Release checks](RELEASING.md). You can skip the next section for this exercise.
+
+## Enable Book Tree
+
+For EPUB and PDF intake, run these commands from the repository root in a shell with Python 3.12. Choose a new virtual environment outside the checkout. If you already have a parser environment, set the variable to its absolute Python path and run the last two commands.
+
+```sh
+python3.12 -m venv "$HOME/.venvs/ke-books"
+export KE_PARSER_PYTHON="$HOME/.venvs/ke-books/bin/python"
+"$KE_PARSER_PYTHON" -m pip install -r requirements-extraction.txt
+node native/workspace-cli.ts doctor
+```
+
+Set the same variable in the shell that launches your agent. Check that `parsers.epub_imports` and `parsers.pdf_imports` are true. Then import a sample and compare a passage with the original. See [visual review](FOUNDATIONS.md#inspect-a-diagram-or-spread) for illustrated PDFs and [release checks](RELEASING.md) for Office conversion.
 
 ## Run the example
 
