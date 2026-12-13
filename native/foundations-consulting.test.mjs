@@ -78,4 +78,5 @@ test('EPUB table of contents retains nested sections and exact source locators',
  const {books}=await ws('foundations','sync');assert.equal(books.length,1);assert.equal(books[0].status,'ready',books[0].error);assert.ok(books[0].coverage.toc_entries>=3);
  const id=books[0].book,outline=await ws('foundations','outline',id),evidence=outline.nodes.find(n=>n.title==='Evidence');assert.equal(outline.nodes.find(n=>n.id===evidence.parent).title,'Decisions');
  const packet=await ws('foundations','prepare',id,evidence.id);assert.ok(packet.passages.length);assert.ok(packet.passages.every(p=>p.locator.member&&p.locator.xpath));
+ assert.ok(packet.passages.some(p=>p.reading_units?.length));
 });

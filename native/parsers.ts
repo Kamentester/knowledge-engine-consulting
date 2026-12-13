@@ -16,11 +16,8 @@ if sys.argv[2]=='docling':
  from knowledge_engine.book_tree import extract_docling
  book=extract_docling(root,source,root/sys.argv[5],uri=sys.argv[6] or None)
 else:
- if sys.argv[2]=='pdf':
-  from knowledge_engine.pdf_tree import extract_pdf as parse
- else:
-  from knowledge_engine.book_tree import extract_book as parse
- book=parse(root,source)
+ from knowledge_engine.reading import read_book
+ book=read_book(root,source,**json.loads(sys.argv[5]))
 json.dump(book,sys.stdout,ensure_ascii=True)`;
 async function ownedFile(root:string, name:string) {
   if(isAbsolute(name)) throw new Error('Expected a relative document path');
@@ -28,13 +25,17 @@ async function ownedFile(root:string, name:string) {
   if(!rel || rel==='..' || rel.startsWith('..'+sep) || isAbsolute(rel) || !(await stat(source)).isFile()) throw new Error('Document outside source root or not a file');
   return rel;
 }
-export async function parseDocumentJSON(request: {root:string; source:string; docling?:{exportPath:string;uri?:string}}, options: {python:string; signal?:AbortSignal}) {
-  if (!isAbsolute(options.python) || !isAbsolute(request.root)) throw new Error('Expected an absolute interpreter and source root');
+type Reading = {visual_pages?: string; left?: 'even'|'odd'; export?:boolean};
+type Request = {root:string; source:string; docling?:{exportPath:string;uri?:string}; reading?:Reading};
+export async function parseDocumentJSON(request: Request, options: {python?:string; signal?:AbortSignal}={}) {
+  const python=options.python ?? process.env.KE_PARSER_PYTHON;
+  if (!python || !isAbsolute(python) || !isAbsolute(request.root)) throw new Error('Expected an absolute interpreter and source root');
+  if(request.docling && request.reading) throw new Error('Reading options apply to original books only');
   const root=await realpath(request.root), rel=await ownedFile(root,request.source);
   const format=request.docling?'docling':extname(rel).toLowerCase().slice(1);
   if(!['pdf','epub','docling'].includes(format)) throw new Error('Expected PDF, EPUB, or a Docling export');
-  const extra=request.docling?[await ownedFile(root,request.docling.exportPath),request.docling.uri??'']:[];
-  const {stdout}=await execute(options.python,['-I','-B','-c',bridge,engine,format,root,rel,...extra],{cwd:engine,timeout:120000,maxBuffer:64*1024*1024,signal:options.signal,encoding:'utf8'});
+  const extra=request.docling?[await ownedFile(root,request.docling.exportPath),request.docling.uri??'']:[JSON.stringify(request.reading??{})];
+  const {stdout}=await execute(python,['-I','-B','-c',bridge,engine,format,root,rel,...extra],{cwd:engine,timeout:120000,maxBuffer:64*1024*1024,signal:options.signal,encoding:'utf8'});
   const book=JSON.parse(stdout), hash=/^[a-f0-9]{64}$/;
   if(book?.source?.path!==rel || !hash.test(book.source.sha256) || !book.tree || !book.coverage) throw new Error('Invalid parser result');
   if(format==='docling' ? !hash.test(book.source.docling_json_sha256) || !book.source.origin : book.source.format!==format) throw new Error('Invalid parser provenance');

@@ -14,18 +14,19 @@ def available(*modules):
     except Exception:
         return False
 
-epub = available('lxml.etree')
+xml = available('lxml.etree')
+epub = xml and available('pypdfium2', 'pdfminer.high_level', 'PIL.Image', 'unstructured.chunking.title')
 print(json.dumps({
     'epub_imports': epub,
-    'pdf_imports': epub and available('pypdfium2'),
-    'office_dependencies_present': epub and all(importlib.util.find_spec(name) is not None for name in ('docling_core', 'docling')),
+    'pdf_imports': epub,
+    'office_dependencies_present': xml and all(importlib.util.find_spec(name) is not None for name in ('docling_core', 'docling')),
 }))`;
 
 async function parserStatus(python: string | undefined) {
   if (!python) return {status: 'not_configured' as const};
   if (!isAbsolute(python)) return {status: 'absolute_path_required' as const};
   try {
-    const {stdout} = await execute(python, ['-I', '-B', '-c', probe], {encoding: 'utf8', timeout: 5000, killSignal: 'SIGKILL', maxBuffer: 8192});
+    const {stdout} = await execute(python, ['-I', '-B', '-c', probe], {encoding: 'utf8', timeout: 30000, killSignal: 'SIGKILL', maxBuffer: 8192});
     const {epub_imports, pdf_imports, office_dependencies_present} = JSON.parse(stdout);
     if ([epub_imports, pdf_imports, office_dependencies_present].some(value => typeof value !== 'boolean')) {
       return {status: 'probe_failed' as const};

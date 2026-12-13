@@ -65,6 +65,7 @@ test('workspace reports PDF outline and exact page locators',{skip:!python},asyn
  const book=result.documents[0].book;
  const outline=await ws('run',project.id,'data','documents','outline',book);const section=outline.nodes.find(n=>n.title==='Subsection');assert.ok(section);
  const resultUnit=await ws('run',project.id,'data','documents','unit',book,section.id);assert.ok(resultUnit.passages.some(p=>p.locator.page===1&&p.text.includes('Second section.')));
+ assert.ok(resultUnit.passages.some(p=>p.reading_units?.length));
 });
 test('Word originals can enter the standalone workspace with Docling installed',{skip:!python||process.env.KE_TEST_OFFICE!=='1'},async t=>{
  const {ws,project}=await setup(t);

@@ -2,3 +2,6 @@
 lxml==6.1.3
 pypdfium2==5.13.0
 docling-core==2.95.0
+unstructured==0.27.39
+pdfminer.six==20260107
+Pillow==12.3.0
