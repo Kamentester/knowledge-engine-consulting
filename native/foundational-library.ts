@@ -83,6 +83,30 @@ async function scan(s:LedgerStore,folder:string,state:string,python?:string,retr
    });
   }catch(e){s.transaction(()=>keep.run(book,name,stamp,null,null,e instanceof Error?e.message.split('\n')[0].slice(0,500):'Book parsing failed'));}
  }
+ // A cached source stamp proves file identity, not the integrity of its stored tree.
+ const invalid=s.db.prepare(`SELECT f.book FROM foundational_books f
+ LEFT JOIN books b ON b.id=f.book AND b.version=f.version
+ WHERE f.version IS NOT NULL AND (b.id IS NULL OR
+  (SELECT count(*) FROM source_nodes n WHERE n.book=f.book AND n.version=f.version AND n.parent IS NULL AND n.kind='book' AND n.position=0)<>1 OR
+  EXISTS (SELECT 1 FROM source_nodes n LEFT JOIN source_nodes p
+   ON p.book=n.book AND p.version=n.version AND p.id=n.parent
+   WHERE n.book=f.book AND n.version=f.version AND n.position<>0
+   AND (p.id IS NULL OR p.position>=n.position OR p.end_position<n.end_position)) OR
+  NOT EXISTS (SELECT 1 FROM passages p WHERE p.book=f.book AND p.version=f.version) OR
+  EXISTS (SELECT 1 FROM passages p LEFT JOIN source_nodes n
+   ON n.book=p.book AND n.version=p.version AND n.id=p.id AND n.kind='passage'
+   WHERE p.book=f.book AND p.version=f.version AND n.id IS NULL) OR
+  EXISTS (SELECT 1 FROM source_nodes n LEFT JOIN passages p
+   ON p.book=n.book AND p.version=n.version AND p.id=n.id
+   WHERE n.book=f.book AND n.version=f.version AND n.kind='passage' AND p.id IS NULL)
+ )`).all();
+ if(invalid.length)s.transaction(()=>{
+  for(const {book} of invalid){
+   s.db.prepare('DELETE FROM passage_search WHERE rowid IN (SELECT rowid FROM passages WHERE book=?)').run(book);
+   s.db.prepare('DELETE FROM books WHERE id=?').run(book);
+   s.db.prepare('UPDATE foundational_books SET version=NULL,coverage=NULL,error=? WHERE book=?').run('Incomplete Book Tree. Restore the index or rebuild from the original.',book);
+  }
+ });
  const books=s.db.prepare('SELECT book,name,version,coverage,error FROM foundational_books ORDER BY name').all().map(r=>({book:String(r.book),name:String(r.name),version:r.version,error:r.error,status:r.version?'ready':'failed',coverage:r.coverage?parseStoredJSON(String(r.coverage)):null}));
  return {folder,books,ignored:ignored.sort()};
 }

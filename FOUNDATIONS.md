@@ -4,6 +4,8 @@ The engine creates `foundational documents` under the local user's engine home. 
 
 ## Build a source-linked concept tree
 
+Every foundational book requires a persistent Book Tree. Run `foundations sync` and confirm that the book is ready before extracting methods. The engine stores the tree in the local foundations index. It checks the root, parent links, and passage coverage on intake and reuse. A failed book cannot supply methods. Keep the original and restore a damaged index from a verified backup or rebuild in a fresh engine home. Review extracted concepts again before use.
+
 Put regular EPUB, PDF, Markdown, or TXT originals directly in `foundational documents`. The engine ignores links and subfolders. It uses the EPUB navigation tree, available PDF structure, or Markdown headings as the outline. Plain text can have a document root without chapters. `sync` reports parse failures, including PDFs that require OCR. Use `sync --retry` after fixing a parser problem.
 
 ```sh

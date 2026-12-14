@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {DatabaseSync} from 'node:sqlite';
 import assert from 'node:assert/strict';
 import {mkdtempSync,writeFileSync,rmSync,symlinkSync,existsSync} from 'node:fs';
 import {join} from 'node:path';
@@ -16,6 +17,22 @@ function fixture(t){
  return {root,home,env,ws,bound:id=>({...env,KNOWLEDGE_PROJECT:id}),create:name=>ws('create',name,'--purpose','Investigate approval throughput')};
 }
 const ref=({book,version,passage})=>({book,version,passage});
+
+test('an unchanged original needs a persistent Book Tree before reuse',async t=>{
+ const {home,ws}=fixture(t),{folder}=await ws('foundations','folder');
+ for(const name of ['a','b'])writeFileSync(join(folder,name+'.md'),'# Method\n\nCompare possible causes.\n');
+ const {books:[a,b]}=await ws('foundations','sync');
+ assert.equal(a.status,'ready');
+ const db=new DatabaseSync(join(home,'.foundations','library.sqlite'));
+ try{db.prepare("DELETE FROM source_nodes WHERE book=? AND kind='passage'").run(a.book);}
+ finally{db.close();}
+ const {books}=await ws('foundations','sync');
+ assert.equal(books[0].status,'failed');
+ assert.match(books[0].error,/Book Tree/);
+ assert.equal(books[1].status,'ready');
+ await assert.rejects(ws('foundations','outline',a.book));
+ await ws('foundations','outline',b.book);
+});
 
 test('one user library guides different workspaces without becoming their case evidence',async t=>{
  const {root,home,env,ws,bound,create}=fixture(t),p=await create('First engagement'),q=await create('Second engagement');
