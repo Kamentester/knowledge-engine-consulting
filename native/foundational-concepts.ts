@@ -43,19 +43,25 @@ export function storeConcepts(s:LedgerStore,n:SourceNavigation,book:string,unit:
    prior.push(f);
   }
   const token=digest([packet.packet,facts.map(f=>f.id),held]);
+  const receipt=(status:'held'|'stored'|'empty')=>{
+   const next=status==='held'?offset:packet.next_offset;
+   s.db.prepare('INSERT OR REPLACE INTO foundational_reviews VALUES(?,?,?,?,?,?,?)').run(packet.packet,book,packet.version,unit,offset,status,next);
+   return {book,version:packet.version,unit,review_status:status,next_offset:next};
+  };
+  const completed=()=>({...receipt(facts.length?'stored':'empty'),stored:facts.map(f=>f.id)});
   if(response.review!==undefined&&!held.length&&facts.length&&facts.every(f=>currentConcept(s,f.id))&&typeof response.review?.token==="string"&&facts.some(f=>currentConcept(s,f.id)?.identity_review?.token===response.review.token)){
-   return {book,version:packet.version,unit,stored:facts.map(f=>f.id),next_offset:packet.next_offset};
+   return completed();
   }
   if(response.review!==undefined){
    need(held.length&&dict(response.review)&&response.review.token===token,'Identity review changed; check current matches');
    text(response.review.reason,600);
-  }else if(held.length)return {book,version:packet.version,unit,stored:[],held,token,next_offset:offset,review_required:'Compare the cited matches. Remove duplicates or resubmit the packet with review: {token, reason} for distinct ideas.'};
+  }else if(held.length)return {...receipt('held'),stored:[],held,token,review_required:'Compare the cited matches. Remove duplicates or resubmit the packet with review: {token, reason} for distinct ideas.'};
   const put=s.db.prepare('INSERT OR IGNORE INTO foundational_concepts VALUES (?,?,?,?,?)'),search=s.db.prepare('INSERT INTO foundational_concept_search(rowid,text) VALUES (?,?)');
   for(const f of facts){
    const match=held.find(h=>h.id===f.id);
    const record=match?{...f,identity_review:{matches:match.matches,reason:response.review.reason,token}}:f;
    const result=put.run(f.id,book,packet.version,f.unit,wire(record));if(result.changes)search.run(result.lastInsertRowid,`${f.statement}\n${f.scope}\n${packet.title}`);}
-  return {book,version:packet.version,unit,stored:facts.map(f=>f.id),next_offset:packet.next_offset};
+  return completed();
  });
 }
 export function currentConcept(s:LedgerStore,id:string){
@@ -80,6 +86,7 @@ export function searchConcepts(s:LedgerStore,query:string){
 }
 export function conceptTree(s:LedgerStore,n:SourceNavigation,book:string,offset:number,factOffset:number){
  const outline=n.outline(book,undefined,{offset,limit:60});
- const rows=s.db.prepare('SELECT record FROM foundational_concepts WHERE book=? AND version=? ORDER BY unit,id LIMIT 13 OFFSET ?').all(book,outline.version,factOffset);
- return {schema:'foundational-concept-tree-v1',role:'methodology-reference',outline,concepts:rows.slice(0,12).map(short),next_factoid_offset:rows.length>12?factOffset+12:null};
+ const rows=s.db.prepare('SELECT id,record FROM foundational_concepts WHERE book=? AND version=? ORDER BY unit,id LIMIT 13 OFFSET ?').all(book,outline.version,factOffset);
+ const page=rows.slice(0,12).filter(row=>currentConcept(s,String(row.id)));
+ return {schema:'foundational-concept-tree-v1',role:'methodology-reference',outline,concepts:page.map(short),next_factoid_offset:rows.length>12?factOffset+12:null};
 }

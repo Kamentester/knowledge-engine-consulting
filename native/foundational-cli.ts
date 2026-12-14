@@ -18,7 +18,11 @@ export async function foundationsCLI(home:string,argv:string[],env=process.env){
  return withFoundations(home,env.KE_PARSER_PYTHON,(s,n,intake)=>{
   if(cmd==='sync')return intake;
   if(cmd==='outline')return {role:'methodology-reference',...n.outline(book,undefined,{offset:at})};
-  if(cmd==='prepare')return conceptPacket(n,book,unit,at);
+  if(cmd==='prepare'){
+   const packet=conceptPacket(n,book,unit,at);
+   const saved=s.db.prepare('SELECT status,next_offset FROM foundational_reviews WHERE packet=?').get(packet.packet);
+   return {...packet,review_status:saved?.status??'unreviewed'};
+  }
   if(cmd==='complete')return storeConcepts(s,n,book,unit,at,response);
   if(cmd==='tree')return conceptTree(s,n,book,at,offset(v['fact-offset']));
   if(cmd==='search'){text(book,500);return {role:'methodology-reference',matches:searchConcepts(s,book)};}

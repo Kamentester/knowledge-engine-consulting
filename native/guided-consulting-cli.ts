@@ -35,12 +35,12 @@ export async function guidedConsultingCLI(argv:string[],env=process.env){
   s.db.exec('CREATE TABLE IF NOT EXISTS guided_consulting(revision INTEGER PRIMARY KEY, record TEXT NOT NULL)');
   const row=s.db.prepare('SELECT revision,record FROM guided_consulting ORDER BY revision DESC LIMIT 1').get();
   const revision=Number(row?.revision??0),previous=row?parseStoredJSON(String(row.record)):null;
-  const context={purpose:projectMeta.purpose,user_model,foundational_folder:foundationPath(home),documents_folder:intake.folder,workspace_documents:intake.documents,foundational_books:bookIntake.books.map(({book,name,status})=>({book,name,status}))};
+  const context={purpose:projectMeta.purpose,user_model,foundational_folder:foundationPath(home),documents_folder:intake.folder,workspace_documents:intake.documents,foundational_books:bookIntake.books.map(({book,name,status,review,usable_concepts,invalid_concepts,next,error})=>({book,name,status,review,usable_concepts,invalid_concepts,next,error}))};
   const liveBook=(id:string)=>currentConcept(foundation,id);
   const liveCase=s.db.prepare('SELECT b.version FROM books b JOIN passages p ON p.book=b.id AND p.version=b.version WHERE b.id=? AND p.id=?');
   const stale=previous&&(previous.foundations.some((f:Obj)=>!liveBook(f.id))||[...previous.workspace_refs,...previous.records.flatMap((r:Obj)=>r.workspace_refs)].some((r:Obj)=>liveCase.get(r.book,r.passage)?.version!==r.version));
   const packet=(state:Obj|null,rev:number,needsRevision:boolean)=>{
-   const action=needsRevision?'revise-approach':state?(state.records.length===state.steps.length?'review-results':'carry-out-move'):foundation.db.prepare('SELECT 1 FROM foundational_concepts c JOIN books b ON b.id=c.book AND b.version=c.version LIMIT 1').get()?'choose-approach':'prepare-foundations';
+   const action=needsRevision?'revise-approach':state?(state.records.length===state.steps.length?'review-results':'carry-out-move'):bookIntake.books.some(b=>b.usable_concepts>0)?'choose-approach':'prepare-foundations';
    return {profile:guide.profile,revision:rev,action,...context,...(state?{approach:state,next_move:needsRevision?null:state.steps[state.records.length]??null}:{suggested_foundations:searchConcepts(foundation,projectMeta.purpose)})};
   };
   if(!mutating)return packet(previous,revision,!!stale);

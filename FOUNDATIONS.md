@@ -4,7 +4,21 @@ The engine creates `foundational documents` under the local user's engine home. 
 
 ## Build a source-linked concept tree
 
-Every foundational book requires a persistent Book Tree. Run `foundations sync` and confirm that the book is ready before extracting methods. The engine stores the tree in the local foundations index. It checks the root, parent links, and passage coverage on intake and reuse. A failed book cannot supply methods. Keep the original and restore a damaged index from a verified backup or rebuild in a fresh engine home. Review extracted concepts again before use.
+Every foundational book requires a persistent Book Tree. Run `foundations sync` before extracting methods. A `ready` book has an indexed source tree. Check `usable_concepts` separately to see how many ideas have current citations. The engine checks the root, parent links, and passage coverage on intake and reuse.
+
+### Resume a review
+
+`sync` and `consult next` show each book’s next action. A book can have usable concepts while another packet still needs review.
+
+- `prepare-packet`: choose a section from the outline and prepare it.
+- `inspect-other-packets`: the reviewed packets yielded no concepts. Follow the packet’s next offset or select another section.
+- `resolve-review`: use the unit and offset in `review.pending` to reopen a held packet. Resubmit the candidates to obtain a current comparison token.
+- `select-concepts`: check which ideas apply to the decision.
+- `retry-source` or `check-citations`: inspect the original and run `foundations sync --retry`. After a failed tree check, retry rebuilds that edition’s index from the original. It also retries books with invalid citations. If citations still fail, review the source again. The engine withholds invalid concepts.
+
+`prepare` reports the latest packet outcome in `review_status`: `unreviewed`, `empty`, `held`, or `stored`. Counts describe reviewed packets for the current edition. Earlier extractions can have valid concepts without packet receipts. An empty submission records the outcome of that review and preserves previously stored concepts.
+
+### Read the source
 
 Put regular EPUB, PDF, Markdown, or TXT originals directly in `foundational documents`. The engine ignores links and subfolders. It uses the EPUB navigation tree, available PDF structure, or Markdown headings as the outline. Plain text can have a document root without chapters. `sync` reports parse failures, including PDFs that require OCR. Use `sync --retry` after fixing a parser problem.
 

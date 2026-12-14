@@ -5,7 +5,8 @@ import {extname,isAbsolute,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {digest,need,wire,type Obj} from './argument-validation.ts';
-import {parseStoredJSON} from './canonical.ts';
+import {jsonRevision,parseStoredJSON} from './canonical.ts';
+import {currentConcept} from './foundational-concepts.ts';
 import {initLedger,LedgerStore} from './ledger-store.ts';
 import {locked} from './resource-lock.ts';
 import {SourceNavigation} from './source-navigation.ts';
@@ -17,6 +18,8 @@ export const foundationPath=(home:string)=>join(home,'foundational documents');
 const supported=new Set(['.epub','.pdf','.md','.txt']);
 const bookId=(name:string)=>'foundation-'+digest(name).slice(0,40);
 const schema=`CREATE TABLE IF NOT EXISTS foundational_books(book TEXT PRIMARY KEY,name TEXT NOT NULL,stamp TEXT NOT NULL,version TEXT,coverage TEXT,error TEXT);
+CREATE TABLE IF NOT EXISTS foundational_reviews(packet TEXT PRIMARY KEY,book TEXT NOT NULL,version TEXT NOT NULL,unit TEXT NOT NULL,page_offset INTEGER NOT NULL,status TEXT NOT NULL,next_offset INTEGER);
+CREATE INDEX IF NOT EXISTS foundational_review_scope ON foundational_reviews(book,version,status);
 CREATE TABLE IF NOT EXISTS foundational_concepts(id TEXT PRIMARY KEY,book TEXT NOT NULL,version TEXT NOT NULL,unit TEXT NOT NULL,record TEXT NOT NULL);
 CREATE VIRTUAL TABLE IF NOT EXISTS foundational_concept_search USING fts5(text, tokenize='porter unicode61');
 CREATE INDEX IF NOT EXISTS foundational_concepts_scope ON foundational_concepts(book,version,unit,id);`;
@@ -74,14 +77,31 @@ async function scan(s:LedgerStore,folder:string,state:string,python?:string,retr
  });
  const keep=s.db.prepare('INSERT OR REPLACE INTO foundational_books VALUES(?,?,?,?,?,?)');
  for(const [book,{name,stamp}] of seen){
-  const prior=old.get(book);if(prior?.stamp===stamp&&(prior.version||!retry))continue;
+  const prior=old.get(book);
+  const repair=retry&&prior&&(!prior.version||s.db.prepare('SELECT id FROM foundational_concepts WHERE book=? AND version=?').all(book,prior.version).some(row=>!currentConcept(s,String(row.id))));
+  if(prior?.stamp===stamp&&!repair)continue;
   try{
    const {parsed,confirm}=await parseOriginal(folder,identity,state,name,stamp,python);
-   s.transaction(()=>{confirm();const result=s.ingest(book,wire(parsed));
+   s.transaction(()=>{
+    confirm();
+    const raw=wire(parsed);
+    if(repair){
+     // Replace only the derived rows for this exact edition, atomically.
+     const version=jsonRevision(raw);
+     s.db.prepare('DELETE FROM passage_search WHERE rowid IN (SELECT rowid FROM passages WHERE book=? AND version=?)').run(book,version);
+     s.db.prepare('DELETE FROM source_nodes WHERE book=? AND version=?').run(book,version);
+     s.db.prepare('DELETE FROM passages WHERE book=? AND version=?').run(book,version);
+     s.db.prepare('DELETE FROM versions WHERE book=? AND version=?').run(book,version);
+    }
+    const result=s.ingest(book,raw);
     need(s.db.prepare('SELECT 1 FROM passages WHERE book=? AND version=? LIMIT 1').get(book,result.version),'No readable passages');
     keep.run(book,name,stamp,result.version,wire(parsed.coverage??{}),null);
    });
-  }catch(e){s.transaction(()=>keep.run(book,name,stamp,null,null,e instanceof Error?e.message.split('\n')[0].slice(0,500):'Book parsing failed'));}
+  }catch(e){s.transaction(()=>{
+   s.db.prepare('DELETE FROM passage_search WHERE rowid IN (SELECT rowid FROM passages WHERE book=?)').run(book);
+   s.db.prepare('DELETE FROM books WHERE id=?').run(book);
+   keep.run(book,name,stamp,null,null,e instanceof Error?e.message.split('\n')[0].slice(0,500):'Book parsing failed');
+  });}
  }
  // A cached source stamp proves file identity, not the integrity of its stored tree.
  const invalid=s.db.prepare(`SELECT f.book FROM foundational_books f
@@ -104,11 +124,24 @@ async function scan(s:LedgerStore,folder:string,state:string,python?:string,retr
   for(const {book} of invalid){
    s.db.prepare('DELETE FROM passage_search WHERE rowid IN (SELECT rowid FROM passages WHERE book=?)').run(book);
    s.db.prepare('DELETE FROM books WHERE id=?').run(book);
-   s.db.prepare('UPDATE foundational_books SET version=NULL,coverage=NULL,error=? WHERE book=?').run('Incomplete Book Tree. Restore the index or rebuild from the original.',book);
+   s.db.prepare('UPDATE foundational_books SET version=NULL,coverage=NULL,error=? WHERE book=?').run('Incomplete Book Tree. Check the original and run foundations sync --retry.',book);
   }
  });
  const books=s.db.prepare('SELECT book,name,version,coverage,error FROM foundational_books ORDER BY name').all().map(r=>({book:String(r.book),name:String(r.name),version:r.version,error:r.error,status:r.version?'ready':'failed',coverage:r.coverage?parseStoredJSON(String(r.coverage)):null}));
- return {folder,books,ignored:ignored.sort()};
+ const progress=s.db.prepare('SELECT status,count(*) AS count FROM foundational_reviews WHERE book=? AND version=? GROUP BY status');
+ const candidates=s.db.prepare('SELECT id FROM foundational_concepts WHERE book=? AND version=?');
+ return {folder,books:books.map(item=>{
+  const counts:Record<string,number>={};
+  for(const row of progress.all(item.book,item.version))counts[String(row.status)]=Number(row.count);
+  let usable=0,invalid=0;
+  for(const row of candidates.iterate(item.book,item.version)){
+   if(currentConcept(s,String(row.id)))usable++;else invalid++;
+  }
+  const review={completed:counts.stored??0,empty:counts.empty??0,held:counts.held??0};
+  const next=item.error?'retry-source':review.held?'resolve-review':invalid?'check-citations':usable?'select-concepts':review.empty?'inspect-other-packets':'prepare-packet';
+  const pending=review.held?s.db.prepare("SELECT unit,page_offset AS offset FROM foundational_reviews WHERE book=? AND version=? AND status='held' ORDER BY unit,page_offset LIMIT 1").get(item.book,item.version):undefined;
+  return {...item,review:{...review,pending},usable_concepts:usable,invalid_concepts:invalid,next};
+ }),ignored:ignored.sort()};
 }
 export async function withFoundations<T>(home:string,python:string|undefined,work:(s:LedgerStore,n:SourceNavigation,intake:Awaited<ReturnType<typeof scan>>)=>T|Promise<T>,retry=false){
  const folder=await ensureFoundationalFolder(home),state=join(home,'.foundations');
