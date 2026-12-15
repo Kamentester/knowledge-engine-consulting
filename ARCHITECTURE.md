@@ -7,7 +7,7 @@ The host agent reads, compares, and explains. The local engine records the work.
 ```text
 User's methods     → foundational library ────┐
 Engagement files  → workspace source ledger ──┼→ host agent → plan, work, check → workspace record
-User's preferences → private working model ──┘
+User's preferences → private working model ───┘
 ```
 
 | Boundary | What lives there | How agents use it |
