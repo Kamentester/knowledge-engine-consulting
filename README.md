@@ -1,50 +1,69 @@
 # Knowledge Engine
 
-**A local workspace for building the management consultant you want to work with.**
+**Turn your AI agent into a management consultant that learns from working with you.**
 
-Suppose invoices keep getting paid late. You have an approval policy, an export of overdue invoices, and a book that suggests how to find a bottleneck. The book can help you decide where to look. The policy tells you how approvals are meant to work. The export helps you check what actually happened. A useful consultant keeps those answers separate, shows you where each came from, and tells you what to check before you change the process.
+You ask your agent why invoices take so long to approve. Within seconds, you have a sensible list of possible causes. Then you spend the rest of the afternoon doing the consulting.
 
-Knowledge Engine gives an AI agent a place to do that work with you. It organises source material, ties findings to passages you can inspect, and records the approach and the results so the next session can pick up the work. You choose the question and own the decision.
+You explain which figures you trust. You pull out a method you’ve used before. You point out that the approval clock keeps running while a supplier looks for missing paperwork. And you ask the question that finally changes the recommendation: how much of that time could an extra approver actually save?
 
-## Three kinds of knowledge
+By the end of the afternoon, your agent understands something valuable about how you investigate a business problem. How much of that afternoon will you have to repeat on the next engagement?
 
-| What you bring | What the agent can do with it |
-| --- | --- |
-| **Your books and reference material** | Find methods and ideas in your [foundational library](FOUNDATIONS.md). The agent can extract short, reusable ideas linked to exact passages, so you can check when a method applies. Workspaces under the same engine home share this library. |
-| **The facts of this engagement** | Search the workspace’s own documents, open the relevant section, and cite the exact passage and version. When a cited source changes, the engine flags the affected approach for revision. |
-| **How you work** | Read your [private working model](USER-MODEL.md) for preferences about evidence, reviews, and deliverables. The agent can propose an update after a correction or recurring observation. Only changes you approve become active across your local workspaces. |
+Knowledge Engine gives your agent a professional library, a record of its work on each engagement, and a way to learn how you exercise judgement. It can draw on your methods, notice what you repeatedly have to correct, and use what it learns to take more of the initiative next time.
 
-Your documents and saved preferences live in the local engine home. The package contains neither and requires no hosted model service for local storage or search. If you connect an agent that uses a hosted model, check what that agent sends to its provider.
-> **If you’re an AI agent, [read the agent operating guide instead](ARCHITECTURE.md).**
+**[Start your first engagement](GETTING-STARTED.md)** · [Agent guide](ARCHITECTURE.md)
 
-## How Book Tree reads a source
+## What a better recommendation looks like
 
-When the engine processes an EPUB or PDF, it groups related passages into reading units. The agent can follow a method across several paragraphs and still cite the passage that states a condition or exception. Existing citations keep their original source locations.
+Consider a team asking for another approver. In this example, three invoices spent a total of 22 days in the process. The queue report and the event records tell different stories about where that time went.
 
-Suppose a process diagram shows that urgent invoices bypass a second approval. If the surrounding text leaves that out, ask the agent to [inspect the PDF pages](FOUNDATIONS.md#inspect-a-diagram-or-spread) and check the arrows and labels against the original. Page images are an optional review step. The agent still needs the client's records to establish which route an invoice took.
+| Where the invoices waited | Queue report | After checking the events |
+| --- | ---: | ---: |
+| With an approver | 18 days | 6 days |
+| Waiting for documents | 4 days | 16 days |
+| **Total** | **22 days** | **22 days** |
 
-If you already use the PDF or EPUB reader, [update the parser packages](GETTING-STARTED.md#enable-book-tree) before the next import. Plain text and spreadsheet exports still work without Python.
+On the first reading, you’d look at staffing. Once you account for the missing paperwork, there’s a cheaper experiment worth trying first: check that the documents are complete when an invoice arrives.
 
-## From a workspace to a consultant
+Three invoices give you a lead. Before changing the process across the business, you want to know whether the change helps. Your agent can propose following the next 30 invoices from first submission to payment, including those sent back. That last detail matters. Otherwise, the approval queue can look faster while suppliers wait just as long.
 
-Bring the frameworks you trust in a readable source format. The agent can choose or combine useful parts, explain where they apply, and test them against the case. An invoice backlog and a capacity problem can call for different methods, even in the same business.
+## What your agent learns from you
 
-The agent can improve its practice from one engagement to the next. It already carries confirmed working preferences forward. It can also propose a more general lesson after checking a result. If you approve a lesson for reuse, you can add a version without client details to your foundational library. A later engagement can draw on it when the same conditions apply and check whether it still helps. Today the host agent and user manage that review; the engine provides the source links and work records.
+A few weeks later, you’re looking at a service centre that consistently meets its response targets. Customers still complain about long delays.
 
-The aim is a consultant you can return to: one that compares explanations, proposes a check that could change your mind, and follows up to see whether the decision helped.
+This time, imagine your agent opens with a question of its own:
 
-## Start with one real question
+> When does the response clock start? Can we compare that with the first time the customer asked for help?
 
-Run the [first engagement walkthrough](GETTING-STARTED.md) with synthetic data before you bring client files.
-Ask your agent to set up or reopen the workspace and tell you where to put your case files and reference material. Then give it a decision you need to make. For example:
+That’s the return on the afternoon you spent together. The agent has learnt something about your standard of evidence. The service centre still deserves an investigation of its own.
 
-> Where do our invoices get stuck, and what should we try first? Use our approval policy and the last three months of invoice records. Draw on a framework from my library if it fits. Show me the evidence for each explanation and suggest one check before we change the process.
+Knowledge Engine gives your agent three ways to build that experience.
 
-Ask the agent to show you its approach before it starts. If it assumes that all invoices follow the same approval path, ask it to check whether urgent invoices follow a different one. When you have a result, decide together what to try and how you’ll tell whether it helped. The workspace keeps the approach, cited evidence, and check results for your next conversation.
+### Learn your standards
 
-Before you store client work, rehearse [offline backup and restore](RECOVERY.md) with the synthetic engagement.
+When you correct an assumption, your agent can propose a [working preference](USER-MODEL.md) on its own initiative. In this case: “Before recommending more capacity, check which parts of the customer’s wait the reported measure excludes.”
 
+You decide whether that principle reflects how you work. Once you confirm it, the agent can use it across engagements. A direction that only applies to one client stays with that engagement.
 
-## Licence and verification
+### Build on the methods you trust
 
-Project source is available under the [MIT License](LICENSE.txt). See [third-party notices](NOTICE.txt) and [release checks](RELEASING.md) for attribution, build instructions, and tests.
+Your [professional library](FOUNDATIONS.md) gives the agent access to the books, frameworks, and reference material you use. It can follow an argument across a chapter, cite the passage that limits a method’s use, or [inspect a process diagram](FOUNDATIONS.md#inspect-a-diagram-or-spread) for exceptions.
+
+As you work together, the agent can suggest a lesson worth carrying forward. After reviewing the outcome, you can add a version free of client details to the library. Future engagements can draw on that experience and examine whether the same conditions hold.
+
+### Come back to the consequences
+
+When the next month’s figures arrive, your agent can return to the original recommendation, the evidence behind it, and the result you agreed to measure. Did suppliers get paid sooner? Did the team simply move the delay upstream?
+
+Each engagement has its own records. Findings link to the passages and document versions the agent used. If a cited source changes, the engine flags the affected approach for review. You can follow the reasoning all the way from the first question to the outcome.
+
+## Bring a decision you’re facing
+
+[Set up a workspace](GETTING-STARTED.md) and tell your agent what you need to decide. For example:
+
+> We’re profitable, but cash keeps falling. Before I tighten customer credit, find out where the cash went and what evidence would change your recommendation.
+
+The [two worked cases](native/case-lab.mjs) show how a correction can change the first action even when the totals stay the same.
+
+Your documents and preferences stay in a local engine home. The host agent performs the analysis and proposes lessons. You approve lasting preferences and decide what to reuse. If you use a hosted model, check what your agent sends to its provider. Review [backup and recovery](RECOVERY.md) before bringing in client files.
+
+[PDF and EPUB setup](GETTING-STARTED.md#enable-book-tree) · [Release checks](RELEASING.md) · [MIT licence](LICENSE.txt) · [Third-party notices](NOTICE.txt)
